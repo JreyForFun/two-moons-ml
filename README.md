@@ -121,7 +121,7 @@ command again.
 The code installs and runs from a fresh clone: `src/check_fresh_clone.py` clones the repository,
 installs `requirements.txt` into a new virtual environment and runs every check that needs no
 generated data. Regenerating all results from scratch takes about 44 CPU-hours of simulation,
-or about 11 hours with 4 workers. Run the phase tables below in order; steps marked "run once"
+or about 11 hours with 4 workers. Run the tables below in order; steps marked "run once"
 fix a selection with a stored seed and need not be repeated. The four large simulation batches are:
 
 | Output | Moons | CPU-hours |
@@ -147,7 +147,7 @@ contains the same moons and the same outcomes and survival times, but its rows a
 run's computing time, so its checksum differs. Compare regenerated files with the archived ones by
 moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms identical outcomes.
 
-### Phase 1: setup and validation
+### Setup and validation
 
 | Command | What it does |
 |---|---|
@@ -160,7 +160,7 @@ moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms ident
 | `venv\Scripts\python src\plot_single_run.py` | Draws the figures of that run |
 | `venv\Scripts\python src\animate.py` | Saves the orbit GIF (a few minutes) |
 
-### Phase 2: dataset generation
+### Dataset generation
 
 | Command | What it does |
 |---|---|
@@ -169,7 +169,7 @@ moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms ident
 | `venv\Scripts\python src\generate_dataset.py configs\dataset.json` | Full dataset: 12,000 second moons (about 5 hours with 4 workers) |
 | `venv\Scripts\python src\make_manifest.py configs\dataset.json` | Records the dataset's SHA-256, counts and package versions |
 
-### Phase 3: exploration
+### Exploration
 
 | Command | What it does |
 |---|---|
@@ -182,7 +182,7 @@ moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms ident
 | `venv\Scripts\python src\long_run.py` | Follows the first second moon for 1,000 years |
 | `venv\Scripts\python src\paper_numbers.py` | Prints every derived number quoted in the paper |
 
-### Phase 4: surrogate models
+### Surrogate models
 
 | Command | What it does |
 |---|---|
@@ -191,12 +191,12 @@ moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms ident
 | `venv\Scripts\python src\train_models.py baselines` | Majority-class and physics-rule baselines |
 | `venv\Scripts\python src\train_models.py features` | Rule P1: chooses the input feature set |
 | `venv\Scripts\python src\train_models.py compare` | Rules P2, P3, P6: nested comparison of four models (about 1 hour) |
-| `venv\Scripts\python src\train_models.py final` | Final settings of the selected model for Phase 5 |
+| `venv\Scripts\python src\train_models.py final` | Final settings of the selected model for the test evaluation |
 | `venv\Scripts\python src\train_models.py lifetime` | Secondary task: predicts the lifetime class |
-| `venv\Scripts\python src\analyze_models.py` | Chaos reference, rules P4 and P5, learning curve, importance, Phase 5 criteria |
-| `venv\Scripts\python src\plot_models.py` | Draws the Phase 4 figures |
+| `venv\Scripts\python src\analyze_models.py` | Chaos reference, rules P4 and P5, learning curve, importance, criteria for the test evaluation |
+| `venv\Scripts\python src\plot_models.py` | Draws the model figures |
 
-### Phase 5: test-set evaluation
+### Test-set evaluation
 
 | Command | What it does |
 |---|---|
@@ -206,10 +206,10 @@ moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms ident
 | `venv\Scripts\python src\select_twins.py --test` | Chooses 600 test moons for the failure analysis (after the evaluation) |
 | `venv\Scripts\python src\generate_dataset.py configs\twins_test_1m.json` | Simulates the test chaos twins (about 25 minutes) |
 | `venv\Scripts\python src\analyze_test.py` | Rule T5, error map, coverage-accuracy curve, cross-validated versus test |
-| `venv\Scripts\python src\plot_test.py` | Draws the Phase 5 figures |
+| `venv\Scripts\python src\plot_test.py` | Draws the test-evaluation figures |
 | `venv\Scripts\python src\predict.py --mass ... --distance ... --eccentricity ... --inclination ...` | Predicts the fate of any second moon |
 
-### Phase 6: paper and release
+### Paper and release
 
 | Command | What it does |
 |---|---|
@@ -232,7 +232,7 @@ moon id and outcome; `check_dataset.py` re-simulates 20 moons and confirms ident
 | `venv\Scripts\python src\check_dataset.py configs\dataset.json` | The finished dataset, including 20 re-simulated moons |
 | `venv\Scripts\python src\check_explore.py` | The test split and the exploration helpers |
 | `venv\Scripts\python src\check_models.py` | Model inputs, targets and cross-validation: leaks, test-set guard, reproducibility |
-| `venv\Scripts\python src\check_evaluation.py` | Phase 5 safeguards: test access, frozen criteria, determinism, dry run, prediction tool |
+| `venv\Scripts\python src\check_evaluation.py` | Test-evaluation safeguards: test access, frozen criteria, determinism, dry run, prediction tool |
 | `venv\Scripts\python src\check_release.py` | Release checklist: frozen results, links, imports, wording, consistent numbers |
 | `venv\Scripts\python src\check_fresh_clone.py` | Installs and tests the project from a fresh clone of GitHub (needs internet) |
 | `venv\Scripts\python src\check_paper.py` | The paper: citations, references, figures, length limits, headline numbers against the result files |
@@ -273,7 +273,7 @@ run time, and the conventions the code follows. Shared modules used by the scrip
 - 2,400 systems (20%, `configs/split.json`) are held out for the final model evaluation and are
   not used for exploration or model development.
 - Model results in `data/phase4/` are regenerated with `src/train_models.py`; the selected model's
-  settings and the pre-registered Phase 5 criteria are stored in `configs/selected_model.json`.
+  settings and the pre-registered criteria for the test evaluation are stored in `configs/selected_model.json`.
 
 ## Folders
 
@@ -285,7 +285,7 @@ run time, and the conventions the code follows. Shared modules used by the scrip
 | `figures/` | Charts and animations |
 | `docs/` | Technical report, design decisions, figure guide, glossary |
 | `paper/` | Paper source, compiled PDFs, print-size figures and the Research Notes version |
-| `results/` | Committed test-set results and predictions (Phase 5) |
+| `results/` | Committed test-set results and predictions |
 | `data/` | Generated simulation results (not stored in Git; archived separately) |
 | `dist/`, `tools/` | Release bundles and the local LaTeX tool (not stored in Git) |
 
